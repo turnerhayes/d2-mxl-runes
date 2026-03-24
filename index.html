@@ -14,6 +14,9 @@
                         <fieldset id="effect-types-fieldset">
                             <legend>Effect Types</legend>
                         </fieldset>
+                        <fieldset id="oskill-fieldset">
+                            <legend>Oskills</legend>
+                        </fieldset>
                     </fieldset>
                     <div>
                         <button type="submit" id="search-submit-button">Search</button>
@@ -55,6 +58,18 @@
                 <input type="text" name="effect-type-magnitude" />
             </label>
         </template>
+
+        <template id="oskill-field-template">
+            <div class="oskill-field">
+                <label>
+                    Oskill
+                    <select
+                        class="oskill-select"
+                        name="oskill"
+                    >
+                    </select>
+                </label>
+            </div>
 
         <script src="dist/browser.js"></script>
     </body>
