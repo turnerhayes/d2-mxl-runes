@@ -1,25 +1,18 @@
-import {
-    EffectType,
+import type {
     ChanceToCastEffect,
     SkillLevelEffect,
-    CharacterClass,
-    ParseError,
-    TriggerCondition,
     Range,
-    Unit,
     AttackRatingPerCharacterLevelEffect,
     MaxDamagePerCharacterLevelEffect,
     FlatManaBonusEffect,
     BonusBloodlustDamageEffect,
     FlatDamageRangeEffect,
     ResistBonusEffect,
-    DamageElement,
     ReanimateChanceEffect,
     ElementalDamageBonusEffect,
     SpellDamageBonusEffect,
     ElementalPierceBonusEffect,
     StatBonusEffect,
-    Stat,
     SkillBonusEffect,
     RegenerateLifePerCharacterLevelEffect,
     RangeOfRanges,
@@ -48,6 +41,19 @@ import {
     IgnoreTargetDefenseEffect,
     ReducedCooldownEffect,
     EnhancedDefensePerCharacterLevelEffect,
+    MaxMinionsBonusEffect,
+    AttributeBonusEffect,
+    AdditionalStatBonusEffect,
+} from "./parser_types";
+import {
+    ParseError,
+    EffectType,
+    DamageElement,
+    Stat,
+    Unit,
+    CharacterClass,
+    Attribute,
+    TriggerCondition,
 } from "./parser_types";
 
 export const CHARACTER_CLASSES_REGEX = new RegExp(Object.values(CharacterClass).join("|"));
@@ -175,12 +181,14 @@ function parseScalarOrRangeEffect(line: string, regex: RegExp, type: EffectType)
         return {
             type,
             range,
+            originalText: line,
         };
     }
 
     return {
         type,
         scalar: scalar!,
+        originalText: line,
     };
 }
 
@@ -207,6 +215,7 @@ function parseSkillLevelBonus(line: string): SkillLevelEffect|null {
             type: EffectType.SkillLevel,
             characterClass,
             range,
+            originalText: line,
         };
     }
 
@@ -214,6 +223,7 @@ function parseSkillLevelBonus(line: string): SkillLevelEffect|null {
         type: EffectType.SkillLevel,
         characterClass,
         scalar: scalar!,
+        originalText: line,
     };
 }
 
@@ -228,10 +238,14 @@ function parseSkillBonus(line: string): SkillBonusEffect|null {
     if (!matches) {
         return null;
     }
+    const skill = matches[2];
+
+    if (STAT_REGEX.test(skill)) {
+        return null;
+    }
 
     const magnitudeString = matches[1];
     const {range, scalar} = parseScalarOrRangeString(magnitudeString);
-    const skill = matches[2];
     const classRestriction = matches[3] ? matches[3] as CharacterClass : null;
 
     if (range) {
@@ -240,6 +254,8 @@ function parseSkillBonus(line: string): SkillBonusEffect|null {
             skill,
             range,
             classRestriction,
+            originalText: line,
+
         };
     }
 
@@ -248,6 +264,8 @@ function parseSkillBonus(line: string): SkillBonusEffect|null {
         skill,
         scalar: scalar!,
         classRestriction,
+        originalText: line,
+
     };
 }
 
@@ -297,6 +315,7 @@ function parseChanceToCast(line: string): ChanceToCastEffect|null {
         skill,
         skillLevel,
         trigger,
+        originalText: line,
     };
 }
 
@@ -356,6 +375,7 @@ function parseFlatDamageRange(line: string): FlatDamageRangeEffect|null {
     return {
         type: EffectType.FlatDamageRange,
         range,
+        originalText: line,
     };
 }
 
@@ -375,6 +395,7 @@ function parseFlatMagicDamageRange(line: string): FlatMagicDamageRangeEffect|nul
     return {
         type: EffectType.FlatMagicDamageRange,
         range,
+        originalText: line,
     };
 }
 
@@ -397,12 +418,14 @@ function parseFlatManaBonus(line: string): FlatManaBonusEffect|null {
         return {
             type: EffectType.FlatManaBonus,
             range,
+            originalText: line,
         };
     }
 
     return {
         type: EffectType.FlatManaBonus,
         scalar: scalar!,
+        originalText: line,
     };
 }
 
@@ -425,6 +448,7 @@ function parseAttackRatingPerCharacterLevel(line: string): AttackRatingPerCharac
         type: EffectType.AttackRatingPerCharacterLevel,
         unit: Unit.Percentage,
         amountPerCharacterLevel: range || scalar!,
+        originalText: line,
     };
 }
 
@@ -447,6 +471,7 @@ function parseMaxDamagePerCharacterLevel(line: string): MaxDamagePerCharacterLev
         type: EffectType.MaxDamagePerCharacterLevel,
         unit: Unit.Flat,
         amountPerCharacterLevel: range || scalar!,
+        originalText: line,
     };
 }
 
@@ -469,6 +494,7 @@ function parseRegenerateLifePerCharacterLevel(line: string): RegenerateLifePerCh
         type: EffectType.RegenerateLifePerCharacterLevel,
         unit: Unit.Flat,
         amountPerCharacterLevel: range || scalar!,
+        originalText: line,
     };
 }
 
@@ -493,6 +519,7 @@ function parseSpellDamagePerCharacterLevel(line: string): SpellDamagePerCharacte
         unit: Unit.Percentage,
         amountPerCharacterLevel: range || scalar!,
         element,
+        originalText: line,
     };
 }
 
@@ -516,12 +543,14 @@ function parseBonusBloodlustDamage(line: string): BonusBloodlustDamageEffect|Bon
         return {
             type,
             range,
+            originalText: line,
         };
     }
 
     return {
         type,
         scalar: scalar!,
+        originalText: line,
     };
 }
 
@@ -596,6 +625,7 @@ function parseResistBonus(line: string): ResistBonusEffect|null {
             type: EffectType.ResistBonus,
             element,
             range,
+            originalText: line,
         };
     }
 
@@ -603,6 +633,7 @@ function parseResistBonus(line: string): ResistBonusEffect|null {
         type: EffectType.ResistBonus,
         element,
         scalar: scalar!,
+        originalText: line,
     };
 }
 
@@ -632,6 +663,7 @@ function parseMaxResistBonus(line: string): MaxResistBonusEffect|null {
             type,
             element,
             range,
+            originalText: line,
         };
     }
 
@@ -639,13 +671,14 @@ function parseMaxResistBonus(line: string): MaxResistBonusEffect|null {
         type,
         element,
         scalar: scalar!,
+        originalText: line,
     };
 }
 
 const parsePhysicalDamageReduction = (line: string) => parseScalarOrRangeEffect(
     line,
     new RegExp(
-        `^Physical Damage Reduced by (${
+        `^Physical Damage Taken Reduced by (${
             getScalarOrRangeRegex(false, false).source
         })$`
     ),
@@ -655,7 +688,7 @@ const parsePhysicalDamageReduction = (line: string) => parseScalarOrRangeEffect(
 const parseElementalMagicDamageReduction = (line: string) => parseScalarOrRangeEffect(
     line,
     new RegExp(
-        `^Elemental/Magic Damage Reduced by (${
+        `^Elemental/Magic Damage Taken Reduced by (${
             getScalarOrRangeRegex(false, false).source
         })$`
     ),
@@ -714,6 +747,7 @@ function parseReanimateChance(line: string): ReanimateChanceEffect|null {
             type: EffectType.ReanimateChance,
             monster: randomMonster ? null : monster,
             range,
+            originalText: line,
         };
     }
 
@@ -721,6 +755,7 @@ function parseReanimateChance(line: string): ReanimateChanceEffect|null {
         type: EffectType.ReanimateChance,
         monster: randomMonster ? null : monster,
         scalar: scalar!,
+        originalText: line,
     };
 }
 
@@ -805,6 +840,7 @@ function parseSpellDamageBonus(line: string): SpellDamageBonusEffect|null {
             type: EffectType.SpellDamageBonus,
             element,
             range,
+            originalText: line,
         };
     }
 
@@ -812,6 +848,7 @@ function parseSpellDamageBonus(line: string): SpellDamageBonusEffect|null {
         type: EffectType.SpellDamageBonus,
         element,
         scalar: scalar!,
+        originalText: line,
     };
 }
 
@@ -837,6 +874,7 @@ function parseElementalPierceBonus(line: string): ElementalPierceBonusEffect|nul
             type: EffectType.ElementalPierceBonus,
             element,
             range,
+            originalText: line,
         };
     }
 
@@ -844,6 +882,7 @@ function parseElementalPierceBonus(line: string): ElementalPierceBonusEffect|nul
         type: EffectType.ElementalPierceBonus,
         element,
         scalar: scalar!,
+        originalText: line,
     };
 }
 
@@ -890,7 +929,7 @@ const parseAttackRatingBonus = (line: string) => parseScalarOrRangeEffect(
 function parseStatBonus(line: string): StatBonusEffect|null {
     const attackRatingRegex = new RegExp(
         `^(${
-            getScalarOrRangeRegex(false, false).source
+            getScalarOrRangeRegex(false, true).source
         })(%)? to (${STAT_REGEX.source})$`
     );
     const matches = attackRatingRegex.exec(line);
@@ -910,6 +949,7 @@ function parseStatBonus(line: string): StatBonusEffect|null {
             stat,
             unit: isPercentage ? Unit.Percentage : Unit.Flat,
             range,
+            originalText: line,
         };
     }
 
@@ -918,6 +958,7 @@ function parseStatBonus(line: string): StatBonusEffect|null {
         stat,
         unit: isPercentage ? Unit.Percentage : Unit.Flat,
         scalar: scalar!,
+        originalText: line,
     };
 }
 
@@ -996,6 +1037,7 @@ function parseElementalAbsorbBonus(line: string) {
             element,
             range,
             unit,
+            originalText: line,
         };
     }
 
@@ -1004,6 +1046,7 @@ function parseElementalAbsorbBonus(line: string) {
         element,
         scalar: scalar!,
         unit,
+        originalText: line,
     };
 }
 
@@ -1160,6 +1203,7 @@ function parseWeaponPhysicalDamagePerCharacterLevel(line: string): WeaponPhysica
             type: EffectType.WeaponPhysicalDamagePerCharacterLevel,
             amountPerCharacterLevel: range,
             unit: Unit.Percentage,
+            originalText: line,
         };
     }
 
@@ -1167,6 +1211,7 @@ function parseWeaponPhysicalDamagePerCharacterLevel(line: string): WeaponPhysica
         type: EffectType.WeaponPhysicalDamagePerCharacterLevel,
         amountPerCharacterLevel: scalar!,
         unit: Unit.Percentage,
+        originalText: line,
     };
 }
 
@@ -1193,6 +1238,7 @@ function parseCrushingBlowPerCharacterLevel(line: string): CrushingBlowPerCharac
             type,
             amountPerCharacterLevel: range,
             unit,
+            originalText: line,
         };
     }
 
@@ -1200,6 +1246,7 @@ function parseCrushingBlowPerCharacterLevel(line: string): CrushingBlowPerCharac
         type,
         amountPerCharacterLevel: scalar!,
         unit,
+        originalText: line,
     };
 }
 
@@ -1226,6 +1273,7 @@ function parseEnhancedDefensePerCharacterLevel(line: string): EnhancedDefensePer
             type,
             amountPerCharacterLevel: range,
             unit,
+            originalText: line,
         };
     }
 
@@ -1233,6 +1281,7 @@ function parseEnhancedDefensePerCharacterLevel(line: string): EnhancedDefensePer
         type,
         amountPerCharacterLevel: scalar!,
         unit,
+        originalText: line,
     };
 }
 
@@ -1259,6 +1308,7 @@ function parseLifePerCharacterLevel(line: string): LifePerCharacterLevelEffect|n
             type,
             amountPerCharacterLevel: range,
             unit,
+            originalText: line,
         };
     }
 
@@ -1266,6 +1316,7 @@ function parseLifePerCharacterLevel(line: string): LifePerCharacterLevelEffect|n
         type,
         amountPerCharacterLevel: scalar!,
         unit,
+        originalText: line,
     };
 }
 
@@ -1301,6 +1352,7 @@ function parseMarkOfTheWildBonusDamage(line: string): MarkOfTheWildBonusDamageEf
                 EffectType.MarkOfTheWildBonusElementalDamage :
                 EffectType.MarkOfTheWildBonusDamage,
             range,
+            originalText: line,
         };
     }
 
@@ -1309,6 +1361,7 @@ function parseMarkOfTheWildBonusDamage(line: string): MarkOfTheWildBonusDamageEf
             EffectType.MarkOfTheWildBonusElementalDamage :
             EffectType.MarkOfTheWildBonusDamage,
         scalar: scalar!,
+        originalText: line,
     };
 }
 
@@ -1335,12 +1388,14 @@ function parseLifeOrManaSteal(line: string): LifeStealPerHitEffect|ManaStealPerH
         return {
             type,
             range,
+            originalText: line,
         };
     }
 
     return {
         type,
         scalar: scalar!,
+        originalText: line,
     };
 }
 
@@ -1433,6 +1488,7 @@ function parseSpellFocus(line: string): SpellFocusEffect|null {
             type,
             range,
             unit,
+            originalText: line,
         };
     }
 
@@ -1440,6 +1496,7 @@ function parseSpellFocus(line: string): SpellFocusEffect|null {
         type,
         scalar: scalar!,
         unit,
+        originalText: line,
     };
 }
 
@@ -1484,6 +1541,7 @@ function parseDefenseBonus(line: string): DefenseBonusEffect|null {
             type,
             range,
             unit,
+            originalText: line,
         };
     }
 
@@ -1491,6 +1549,7 @@ function parseDefenseBonus(line: string): DefenseBonusEffect|null {
         type,
         scalar: scalar!,
         unit,
+        originalText: line,
     };
 }
 
@@ -1517,7 +1576,7 @@ const parseLifeWhenStruck = (line: string) => parseScalarOrRangeEffect(
 const parsePoisonLengthReduction = (line: string) => parseScalarOrRangeEffect(
     line,
     new RegExp(
-        `^Poison Length Reduced by (${
+        `^Poison Length Reduction (${
             getScalarOrRangeRegex(false, false).source
         })%$`
     ),
@@ -1546,9 +1605,93 @@ const parseAvoidDamage = (line: string) => parseScalarOrRangeEffect(
 
 
 function parseAllAttributesBonus(line: string): AllAttributesBonusEffect|null {
-    const regex = new RegExp(`^(${
+    const regex = new RegExp(`^(?:(?:(${
             getScalarOrRangeRegex(false, false).source
-        })(%?) to All Attributes$`);
+        })%)|(${
+            getScalarOrRangeRegex(false, true).source
+        })) to [aA]ll Attributes$`);
+
+    const matches = regex.exec(line);
+
+    if (!matches) {
+        return null;
+    }
+
+    const percentageMagnitudeString = matches[1];
+
+    let range: Range|undefined;
+    let scalar: number|undefined;
+    let unit: Unit;
+    const type = EffectType.AllAttributesBonus;
+
+    if (percentageMagnitudeString) {
+        ({range, scalar} = parseScalarOrRangeString(percentageMagnitudeString));
+        unit = Unit.Percentage;
+    }
+    else {
+        const flatMagnitudeString = matches[2];
+        ({range, scalar} = parseScalarOrRangeString(flatMagnitudeString));
+        unit = Unit.Flat;
+    }
+
+
+    if (range) {
+        return {
+            type,
+            range,
+            unit,
+            originalText: line,
+        };
+    }
+
+    return {
+        type,
+        scalar: scalar!,
+        unit,
+        originalText: line,
+    };
+}
+
+function parseAttributeBonus(line: string): AttributeBonusEffect|null {
+    const regex = new RegExp(`^(${
+            getScalarOrRangeRegex(false, true).source
+        })(%)? to (${Attribute.Life}|${Attribute.Mana}|${Attribute.Stamina})$`);
+
+    const matches = regex.exec(line);
+
+    if (!matches) {
+        return null;
+    }
+
+    const magnitudeString = matches[1];
+    const unit = matches[2] !== undefined ? Unit.Percentage : Unit.Flat;
+    const attribute = matches[3] as Attribute;
+    const {range, scalar} = parseScalarOrRangeString(magnitudeString);
+    const type = EffectType.AttributeBonus;
+
+    if (range) {
+        return {
+            type,
+            range,
+            attribute,
+            unit,
+            originalText: line,
+        };
+    }
+
+    return {
+        type,
+        scalar: scalar!,
+        attribute,
+        unit,
+        originalText: line,
+    };
+}
+
+function parseMaxMinionsBonus(line: string): MaxMinionsBonusEffect|null {
+    const regex = new RegExp(`^(${
+            getScalarOrRangeRegex(false, true).source
+        }) to Maximum (${CHARACTER_CLASSES_REGEX.source}) Minions$`);
 
     const matches = regex.exec(line);
 
@@ -1558,21 +1701,23 @@ function parseAllAttributesBonus(line: string): AllAttributesBonusEffect|null {
 
     const magnitudeString = matches[1];
     const {range, scalar} = parseScalarOrRangeString(magnitudeString);
-    const unit = matches[2] !== undefined ? Unit.Percentage : Unit.Flat;
-    const type = EffectType.AllAttributesBonus;
+    const characterClassLimit = matches[2] as CharacterClass;
+    const type = EffectType.MaxMinionsBonus;
 
     if (range) {
         return {
             type,
             range,
-            unit,
+            characterClassLimit,
+            originalText: line,
         };
     }
 
     return {
         type,
         scalar: scalar!,
-        unit,
+        characterClassLimit,
+        originalText: line,
     };
 }
 
@@ -1636,16 +1781,6 @@ const parseHitCausesFlee = (line: string) => parseScalarOrRangeEffect(
     EffectType.HitCausesFlee
 );
 
-const parseAdditionalDexterityBonus = (line: string) => parseScalarOrRangeEffect(
-    line,
-    new RegExp(
-        `^Additional Dexterity Damage Bonus: (${
-            getScalarOrRangeRegex().source
-        })%$`
-    ),
-    EffectType.AdditionalDexterityBonus
-);
-
 const parseHitBlindsTarget = (line: string) => parseScalarOrRangeEffect(
     line,
     new RegExp(
@@ -1679,6 +1814,7 @@ function parseFlatElementalDamage(line: string): FlatElementalDamageEffect|null 
             type,
             element,
             range,
+            originalText: line,
         };
     }
 
@@ -1686,8 +1822,47 @@ function parseFlatElementalDamage(line: string): FlatElementalDamageEffect|null 
         type,
         element,
         scalar: scalar!,
+        originalText: line,
     };
 }
+
+const parseAdditionalStatBonus = (line: string): AdditionalStatBonusEffect|null => {
+    const regex = new RegExp(
+        `^Additional (${STAT_REGEX.source}) Damage Bonus: (${
+            getScalarOrRangeRegex().source
+        })(%)?$`
+    );
+
+    const matches = regex.exec(line);
+
+    if (!matches) {
+        return null;
+    }
+
+    const type = EffectType.AdditionalStatBonus;
+    const stat = matches[1] as Stat;
+    const magnitudeString = matches[2];
+    const {range, scalar} = parseScalarOrRangeString(magnitudeString);
+    const unit = matches[3] ? Unit.Percentage : Unit.Flat;
+
+    if (range) {
+        return {
+            type,
+            stat,
+            unit,
+            range,
+            originalText: line,
+        };
+    }
+
+    return {
+        type,
+        stat,
+        unit,
+        scalar: scalar!,
+        originalText: line,
+    };
+};
 
 function parseSkillCharges(line: string): SkillChargesEffect|null {
     const regex = new RegExp(
@@ -1718,6 +1893,7 @@ function parseSkillCharges(line: string): SkillChargesEffect|null {
             skill,
             range,
             numCharges,
+            originalText: line,
         };
     }
 
@@ -1726,6 +1902,7 @@ function parseSkillCharges(line: string): SkillChargesEffect|null {
         skill,
         scalar: scalar!,
         numCharges,
+        originalText: line,
     };
 }
 
@@ -1752,6 +1929,7 @@ function parseReducedCooldown(line: string): ReducedCooldownEffect|null {
         skill,
         scalar: scalar!,
         reductionSeconds: range ?? scalar!,
+        originalText: line,
     };
 }
 
@@ -1759,6 +1937,7 @@ function parseStunAttack(line: string): StunAttackEffect|null {
     if (/^Stun Attack$/.test(line)) {
         return {
             type: EffectType.StunAttack,
+            originalText: line,
         };
     }
 
@@ -1769,6 +1948,7 @@ function parseCannotBeFrozen(line: string): CannotBeFrozenEffect|null {
     if (/^Cannot Be Frozen$/.test(line)) {
         return {
             type: EffectType.CannotBeFrozen,
+            originalText: line,
         };
     }
 
@@ -1779,6 +1959,7 @@ function parseZeroTotalDefense(line: string): ZeroTotalDefenseEffect|null {
     if (/^Total Defense = 0$/.test(line)) {
         return {
             type: EffectType.ZeroTotalDefense,
+            originalText: line,
         };
     }
 
@@ -1789,6 +1970,7 @@ function parseIgnoreTargetDefense(line: string): IgnoreTargetDefenseEffect|null 
     if (/^Ignore Target's Defense$/.test(line)) {
         return {
             type: EffectType.IgnoreTargetDefense,
+            originalText: line,
         };
     }
 
@@ -1796,6 +1978,10 @@ function parseIgnoreTargetDefense(line: string): IgnoreTargetDefenseEffect|null 
 }
 
 export const PARSE_METHODS = [
+    parseMaxMinionsBonus,
+    parseStatBonus,
+    parseAllAttributesBonus,
+    parseAttributeBonus,
     parseSkillLevelBonus,
     parseCastSpeedBonus,
     parseAttackSpeedBonus,
@@ -1831,7 +2017,6 @@ export const PARSE_METHODS = [
     parseMaxManaBonus,
     parseRequirementsBonus,
     parseAttackRatingBonus,
-    parseStatBonus,
     parseGoldFindBonus,
     parseMagicFindBonus,
     parseLightRadiusBonus,
@@ -1876,7 +2061,6 @@ export const PARSE_METHODS = [
     parsePoisonLengthReduction,
     parseAttackerFlees,
     parseAvoidDamage,
-    parseAllAttributesBonus,
     parseVendorDiscount,
     parseBaseBlockChance,
     parseWeaponPhysicalDamage,
@@ -1886,6 +2070,6 @@ export const PARSE_METHODS = [
     parseReducedCooldown,
     parseDamageToUndead,
     parseHitCausesFlee,
-    parseAdditionalDexterityBonus,
+    parseAdditionalStatBonus,
     parseHitBlindsTarget,
 ];

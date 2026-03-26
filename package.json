@@ -1,26 +1,37 @@
 {
-  "name": "d2-mxl-runes",
-  "version": "0.0.1",
-  "description": "",
-  "main": "index.js",
+  "name": "d2runes",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
   "scripts": {
-    "start": "ts-node ./src/server.ts",
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "compile": "esbuild src/browser.mts --bundle --outfile=dist/browser.js --minify --sourcemap",
-    "compile:watch": "esbuild src/browser.mts --watch --bundle --outfile=dist/browser.js --minify --sourcemap"
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "parse": "tsx ./parse_page.ts"
   },
-  "author": "",
-  "license": "ISC",
   "dependencies": {
-    "@xmldom/xmldom": "^0.9.6",
-    "express": "^5.1.0",
-    "http-proxy-middleware": "^3.0.5",
-    "ts-node": "^10.9.2",
-    "typescript": "^5.9.2",
-    "xpath": "^0.0.34"
+    "classnames": "^2.5.1",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "reselect": "^5.1.1"
   },
   "devDependencies": {
-    "@types/express": "^5.0.3",
-    "esbuild": "^0.25.9"
+    "@eslint/js": "^9.39.4",
+    "@types/jsdom": "^28.0.1",
+    "@types/node": "^24.12.0",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "axios": "^1.13.6",
+    "eslint": "^9.39.4",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.4.0",
+    "jsdom": "^29.0.1",
+    "tsx": "^4.21.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.57.0",
+    "vite": "^8.0.1"
   }
 }

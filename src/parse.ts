@@ -1,13 +1,13 @@
 import { CHARACTER_CLASSES_REGEX, PARSE_METHODS } from "./parse_methods";
 import {
     CharacterClass,
-    Effect,
+    type Effect,
     EffectType,
-    ItemType,
+    type ItemType,
     ParseError,
-    PlaintextEffect,
-    Runeword,
-    SpecialEffect
+    type PlaintextEffect,
+    type Runeword,
+    type SpecialEffect
 } from "./parser_types";
 
 
@@ -31,13 +31,13 @@ export const parse = (
     
     for (let i = 0; i < tablesSnapshot.snapshotLength; i++) {
         // DEBUG: REMOVE WHEN DONE
-        // if (i !== 127) {
+        // if (i !== 228) {
         //     continue;
         // }
         // END DEBUG
         console.log("Runeword number", i);
         const tableNode = tablesSnapshot.snapshotItem(i)!;
-        const runeword = parseTableNode(tableNode, doc, ResultType)
+        const runeword = parseTableNode(tableNode, doc, ResultType);
         runewords.push(runeword);
     }
 
@@ -345,6 +345,7 @@ function parseEffects(node: Node, doc: Document, ResultType: typeof XPathResult)
                     (effectLine) => ({
                         type: EffectType.Plaintext,
                         effectText: effectLine.trim(),
+                        originalText: effectLine.trim(),
                     })
                 );
             }
@@ -357,6 +358,7 @@ function parseEffects(node: Node, doc: Document, ResultType: typeof XPathResult)
                     return {
                         type: EffectType.Special,
                         text: effectLine,
+                        originalText: effectLine,
                         subEffects,
                     } as SpecialEffect;
                 }
@@ -371,7 +373,6 @@ function parseEffects(node: Node, doc: Document, ResultType: typeof XPathResult)
 }
 
 function parseEffectLine(line: string): Effect<EffectType> {
-    // console.log("parseEffectLine :> line:", line);
     for (const parser of PARSE_METHODS) {
         const result = parser(line);
         if (result !== null) {

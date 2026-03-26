@@ -1,76 +1,13 @@
-<!DOCTYPE html>
-<html>
-    <head>
-        <link rel="stylesheet" href="src/css/index.css" />
-        <link rel="stylesheet" href="src/css/search.css" />
-        <link rel="stylesheet" href="https://docs.median-xl.com/styles/docs08.css" />
-        <title>Runeword Search</title>
-    </head>
-    <body>
-        <div id="app">
-            <div>
-                <form id="search-form">
-                    <fieldset>
-                        <fieldset id="effect-types-fieldset">
-                            <legend>Effect Types</legend>
-                        </fieldset>
-                        <fieldset id="oskill-fieldset">
-                            <legend>Oskills</legend>
-                        </fieldset>
-                    </fieldset>
-                    <div>
-                        <button type="submit" id="search-submit-button">Search</button>
-                    </div>
-                </form>
-            </div>
-            <div id="results">
-            </div>
-        </div>
-
-        <template id="effect-type-field-template">
-            <div class="effect-type-field">
-                <label>
-                    Effect Type
-                    <select
-                        class="effect-type-select"
-                        name="effect-type"
-                    >
-                    </select>
-                </label>
-
-                <div class="effect-type-additional-fields">
-                </div>
-            </div>
-        </template>
-
-        <template id="effect-field-additions--class">
-            <label>
-                Class
-                <select multiple name="effect-type-class">
-                </select>
-            </label>
-
-        </template>
-
-        <template id="effect-field-additions--magnitude">
-            <label>
-                Magnitude
-                <input type="text" name="effect-type-magnitude" />
-            </label>
-        </template>
-
-        <template id="oskill-field-template">
-            <div class="oskill-field">
-                <label>
-                    Oskill
-                    <select
-                        class="oskill-select"
-                        name="oskill"
-                    >
-                    </select>
-                </label>
-            </div>
-
-        <script src="dist/browser.js"></script>
-    </body>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>d2runes</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>
